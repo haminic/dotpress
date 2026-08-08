@@ -14,7 +14,7 @@ A printing-press-inspired dotfile management tool operating as a symlink farm. C
 | Term | Domain Meaning | Printing Press Metaphor |
 | --- | --- | --- |
 | **`dotpress`** | CLI Binary | The printing press executable |
-| **`~/.typecase/`** | Root Store Directory | The drawer/cabinet housing all type & formes |
+| **`~/.dotcase/`** | Root Store Directory | The drawer/cabinet housing all type & formes |
 | **`forme`** | Individual App Template | A locked frame containing metal type for a single app config |
 | **`sort` / `slug**` | Individual Dotfile / Config Folder | A block or line of cast metal type |
 | **`edition`** | Group / Profile Bundle | A bound collection or publication of multiple formes |
@@ -24,10 +24,10 @@ A printing-press-inspired dotfile management tool operating as a symlink farm. C
 
 ## 2. Directory & Manifest Layout
 
-`dotpress` stores human-readable path trees inside `~/.typecase/`. Each forme contains a `forme.toml` manifest declaring the exact top-level boundaries where symlinks should be anchored in `$HOME`.
+`dotpress` stores human-readable path trees inside `~/.dotcase/`. Each forme contains a `forme.toml` manifest declaring the exact top-level boundaries where symlinks should be anchored in `$HOME`.
 
 ```text
-~/.typecase/
+~/.dotcase/
 ├── .state                    # Stores current active working forme name
 ├── editions.toml             # Defines edition bundles and mapped formes
 ├── bash/                     # "bash" forme
@@ -45,7 +45,7 @@ A printing-press-inspired dotfile management tool operating as a symlink farm. C
 
 ### Manifest Schemas
 
-#### `~/.typecase/<forme>/forme.toml`
+#### `~/.dotcase/<forme>/forme.toml`
 
 Tracks top-level symlink targets relative to `$HOME`.
 
@@ -61,7 +61,7 @@ links = [
 
 ```
 
-#### `~/.typecase/editions.toml`
+#### `~/.dotcase/editions.toml`
 
 Tracks edition bundles and their assigned formes.
 
@@ -85,10 +85,10 @@ These commands manage individual application configurations. Operations default 
 | Command | Usage | Description |
 | --- | --- | --- |
 | **`dotpress forme`** | `dotpress forme [name]` | Displays the current active working forme. If `[name]` is provided, switches to or creates that working forme context. |
-| **`dotpress cast`** | `dotpress cast <path...>` | Moves specified file(s) or folder(s) from `$HOME` into `~/.typecase/<working-forme>/`, appends target paths to `forme.toml`, and creates symlinks back in `$HOME`. |
-| **`dotpress uncast`** | `dotpress uncast <path...>` | Safely removes symlink(s) in `$HOME`, moves source files/folders out of `~/.typecase/` back to original locations, and updates `forme.toml`. |
+| **`dotpress cast`** | `dotpress cast <path...>` | Moves specified file(s) or folder(s) from `$HOME` into `~/.dotcase/<working-forme>/`, appends target paths to `forme.toml`, and creates symlinks back in `$HOME`. |
+| **`dotpress uncast`** | `dotpress uncast <path...>` | Safely removes symlink(s) in `$HOME`, moves source files/folders out of `~/.dotcase/` back to original locations, and updates `forme.toml`. |
 | **`dotpress print`** | `dotpress print [target]` | Reads `forme.toml` or `editions.toml` and symlinks declared targets into `$HOME` in a single pass. Accepts a **forme** or **edition**. Defaults to active working forme. |
-| **`dotpress unprint`** | `dotpress unprint [target]` | Removes symlinks created in `$HOME` without touching stored files in `~/.typecase/`. Accepts a **forme** or **edition**. Defaults to active working forme. |
+| **`dotpress unprint`** | `dotpress unprint [target]` | Removes symlinks created in `$HOME` without touching stored files in `~/.dotcase/`. Accepts a **forme** or **edition**. Defaults to active working forme. |
 | **`dotpress destroy`** | `dotpress destroy <target>` | Unprints and permanently deletes a forme directory or removes an edition definition from `editions.toml`. |
 
 ---
@@ -110,7 +110,7 @@ Editions are composite profiles grouping multiple formes. They are created autom
 | --- | --- | --- |
 | **`dotpress status`** | `dotpress status` | Displays active working forme, link status of all targets, and defined editions. |
 | **`dotpress list`** | `dotpress list [formes|editions]` | Lists all stored formes or registered editions. |
-| **`dotpress doctor`** | `dotpress doctor` | Audits `~/.typecase/` and `$HOME` for broken symlinks, orphaned files, or manifest mismatches. |
+| **`dotpress doctor`** | `dotpress doctor` | Audits `~/.dotcase/` and `$HOME` for broken symlinks, orphaned files, or manifest mismatches. |
 
 ---
 
@@ -119,10 +119,10 @@ Editions are composite profiles grouping multiple formes. They are created autom
 ### `cast` Execution Mechanics
 
 1. Resolves absolute target path relative to `$HOME` (e.g., `~/.config/nvim/` $\rightarrow$ `.config/nvim`).
-2. Creates parent directories inside `~/.typecase/<working-forme>/`.
-3. Moves source file or entire folder into `~/.typecase/<working-forme>/<relative-path>`.
-4. Appends `<relative-path>` to `targets.links` in `~/.typecase/<working-forme>/forme.toml`.
-5. Creates a symlink from `$HOME/<relative-path>` pointing to `~/.typecase/<working-forme>/<relative-path>`.
+2. Creates parent directories inside `~/.dotcase/<working-forme>/`.
+3. Moves source file or entire folder into `~/.dotcase/<working-forme>/<relative-path>`.
+4. Appends `<relative-path>` to `targets.links` in `~/.dotcase/<working-forme>/forme.toml`.
+5. Creates a symlink from `$HOME/<relative-path>` pointing to `~/.dotcase/<working-forme>/<relative-path>`.
 
 ### `print` Execution Mechanics (Fresh Machines)
 
@@ -130,7 +130,7 @@ Editions are composite profiles grouping multiple formes. They are created autom
 2. For each forme, parses `forme.toml`.
 3. Loops through `targets.links`:
 * Ensures target parent directory exists in `$HOME`.
-* Symlinks `$HOME/<link>` directly to `~/.typecase/<forme>/<link>`.
+* Symlinks `$HOME/<link>` directly to `~/.dotcase/<forme>/<link>`.
 
 
 4. Execution completes without recursive directory scanning.
@@ -152,7 +152,7 @@ dotpress cast .
 # 3. Bind individual formes into a dev edition
 dotpress bind dev bash nvim git
 
-# 4. Deploy full setup on a fresh machine after cloning ~/.typecase
+# 4. Deploy full setup on a fresh machine after cloning ~/.dotcase
 dotpress print dev
 
 ```
