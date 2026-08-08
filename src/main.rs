@@ -1,5 +1,10 @@
+use clap::Parser;
+
 mod cli;
+use cli::{DotpressArgs, DotpressSubcommand};
 
 fn main() {
-    println!("Hello, world!");
+    let args = DotpressArgs::parse();
+
+    println!("{:?}", args);
 }
