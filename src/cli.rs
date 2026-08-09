@@ -11,18 +11,17 @@ pub struct DotpressArgs {
 
 #[derive(Debug, Subcommand)]
 pub enum DotpressSubcommand {
-    /// Switch to a new forme
+    /// Switch to a new forme. Displays the current working forme if no forme is provided
     Forme {
         /// The forme to switch into
-        forme: String,
+        forme: Option<String>,
     },
 
     /// Cast a target to the current forme
     Cast {
-        /// Whether or not to cast individual files inside or the whole directory
-        // [TODO]
-        // #[arg(short, long)]
-        // recursive: bool,
+        /// Link individual files in directories instead of the whole directory
+        #[arg(short, long)]
+        recursive: bool,
 
         /// Files or directories to cast
         #[arg(required = true)]
@@ -31,31 +30,34 @@ pub enum DotpressSubcommand {
 
     /// Uncast a symlink from the current forme
     Uncast {
-        /// Whether or not to uncast individual files inside or the whole directory
-        // [TODO]
-        // #[arg(short, long)]
-        // recursive: bool,
-
         /// Symlinks to uncast
         #[arg(required = true)]
         path: Vec<PathBuf>,
     },
 
-    /// Print a forme or an edition
-    Print {
+    /// Press a forme or an edition
+    Press {
         /// Forme or edition to print
         target: String,
     },
 
-    /// Unprint a forme or an edition
-    Unprint {
+    /// Lift a forme or an edition
+    Lift {
+        /// Lift without copying back
+        #[arg(short, long)]
+        clean_lift: bool,
+
         /// Forme or edition to unprint
         target: String,
     },
 
-    /// Delete a forme or an edition
-    Destroy {
-        /// Forme or edition to destroy
-        target: String,
+    /// Delete a forme. If the forme is pressed, it will be lifted first.
+    Dismantle {
+        /// Lift without copying back
+        #[arg(short, long)]
+        clean_lift: bool,
+
+        /// Forme to dismantle
+        dismantle: String,
     },
 }
