@@ -2,15 +2,17 @@ use std::path::PathBuf;
 
 use clap::{Parser, Subcommand};
 
+use crate::{commands, context::DotpressContext};
+
 #[derive(Debug, Parser)]
 #[clap(author, version, about)]
-pub struct DotpressArgs {
+pub struct DotpressCommand {
     #[clap(subcommand)]
-    pub command: DotpressSubcommand,
+    pub action: DotpressAction,
 }
 
 #[derive(Debug, Subcommand)]
-pub enum DotpressSubcommand {
+pub enum DotpressAction {
     /// Switch to a new forme. Displays the current working forme if no forme is provided
     Forme {
         /// The forme to switch into
@@ -51,7 +53,7 @@ pub enum DotpressSubcommand {
         target: String,
     },
 
-    /// Delete a forme. If the forme is pressed, it will be lifted first.
+    /// Delete a forme. If the forme is pressed, it will be lifted first
     Dismantle {
         /// Lift without copying back
         #[arg(short, long)]
@@ -60,4 +62,33 @@ pub enum DotpressSubcommand {
         /// Forme to dismantle
         dismantle: String,
     },
+
+    /// Bind formes into an edition
+    Bind {
+        /// The edition to create or append formes to
+        edition: String,
+
+        /// Formes to append into the edition
+        formes: Vec<String>,
+    },
+
+    /// Remove formes from an edition. If no formes are provided, delete the entire edition.
+    Unbind {
+        /// The edition to remove formes from
+        edition: String,
+
+        /// Formes to remove from the edition
+        formes: Vec<String>,
+    },
+}
+
+impl DotpressCommand {
+    pub fn run(&self, ctx: &mut DotpressContext) {
+        use DotpressAction as Dot;
+        match &self.action {
+            _ => {
+                println!("Not implemented yet")
+            }
+        }
+    }
 }
