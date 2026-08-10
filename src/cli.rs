@@ -86,6 +86,7 @@ impl DotpressCommand {
     pub fn run(&self, ctx: &mut DotpressContext) {
         use DotpressAction as Dot;
         match &self.action {
+            Dot::Forme { forme } => commands::forme::handle_forme(ctx, forme.as_deref()),
             _ => {
                 println!("Not implemented yet")
             }
