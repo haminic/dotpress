@@ -1,4 +1,3 @@
-use anyhow::Result;
 use clap::Parser;
 
 mod cli;
@@ -10,15 +9,11 @@ use cli::DotpressCommand;
 
 use crate::context::DotpressContext;
 
-fn main() -> Result<()> {
+fn main() -> anyhow::Result<()> {
     let command = DotpressCommand::parse();
     let mut ctx = DotpressContext::load_from_disk()?;
 
-    println!("{:?}", command);
-    println!("{:?}", ctx);
-
-    command.run(&mut ctx);
-
+    command.run(&mut ctx)?;
     ctx.save_to_disk()?;
     Ok(())
 }

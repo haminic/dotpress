@@ -4,25 +4,25 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use anyhow::{Context, Result};
+use anyhow::Context;
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use time::OffsetDateTime;
 
 pub trait TomlFile: Serialize + DeserializeOwned + Default {
     const SCHEMA_NAME: &'static str;
 
-    fn from_str(s: &str) -> Result<Self> {
+    fn from_str(s: &str) -> anyhow::Result<Self> {
         toml::from_str(s)
             .with_context(|| format!("failed to parse {} TOML string", Self::SCHEMA_NAME))
     }
 
-    fn to_string(&self) -> Result<String> {
+    fn to_string(&self) -> anyhow::Result<String> {
         toml::to_string_pretty(self)
             .with_context(|| format!("failed to serialize {} TOML", Self::SCHEMA_NAME))
     }
 
     // Reads the toml from file, and if file doesn't exist, return a default configuration
-    fn from_file(path: impl AsRef<Path>) -> Result<Self> {
+    fn from_file(path: impl AsRef<Path>) -> anyhow::Result<Self> {
         let path = path.as_ref();
 
         match std::fs::read_to_string(path) {
@@ -39,7 +39,7 @@ pub trait TomlFile: Serialize + DeserializeOwned + Default {
     }
 
     // Saves the toml to file, and creates directories along the way if they don't exist
-    fn save_to_file(&self, path: impl AsRef<Path>) -> Result<()> {
+    fn save_to_file(&self, path: impl AsRef<Path>) -> anyhow::Result<()> {
         let path = path.as_ref();
         let content = self.to_string()?;
 

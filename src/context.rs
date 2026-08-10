@@ -1,6 +1,6 @@
 use std::path::PathBuf;
 
-use anyhow::{Context, Result};
+use anyhow::Context;
 
 use crate::data::{ConfigToml, LedgerToml, StateToml, TomlFile};
 
@@ -19,7 +19,7 @@ pub struct DotpressContext {
 }
 
 impl DotpressContext {
-    pub fn load_from_disk() -> Result<Self> {
+    pub fn load_from_disk() -> anyhow::Result<Self> {
         let home_dir = dirs::home_dir().context("home directory not found")?;
         let config_dir = dirs::config_dir()
             .context("config directory not found")?
@@ -38,7 +38,7 @@ impl DotpressContext {
         })
     }
 
-    pub fn save_to_disk(&self) -> Result<()> {
+    pub fn save_to_disk(&self) -> anyhow::Result<()> {
         self.config
             .save_to_file(self.config_dir.join(CONFIG_FILE))?;
         self.state.save_to_file(self.dotcase_dir.join(STATE_FILE))?;

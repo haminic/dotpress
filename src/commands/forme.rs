@@ -1,6 +1,6 @@
 use crate::context::DotpressContext;
 
-pub fn handle_forme(ctx: &mut DotpressContext, forme: Option<&str>) {
+pub fn handle_forme(ctx: &mut DotpressContext, forme: Option<&str>) -> anyhow::Result<()> {
     match forme {
         None => {
             let forme = ctx.state.get_working_forme().unwrap_or("None".to_string());
@@ -11,4 +11,5 @@ pub fn handle_forme(ctx: &mut DotpressContext, forme: Option<&str>) {
             println!("Switched to forme: {}", forme);
         }
     }
+    Ok(())
 }
