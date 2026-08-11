@@ -4,6 +4,7 @@ mod cli;
 mod commands;
 mod context;
 mod data;
+mod fs;
 
 use cli::DotpressCommand;
 
