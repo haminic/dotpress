@@ -22,9 +22,7 @@ pub trait TomlFile: Serialize + DeserializeOwned + Default {
     }
 
     // Reads the toml from file, and if file doesn't exist, return a default configuration
-    fn from_file(path: impl AsRef<Path>) -> anyhow::Result<Self> {
-        let path = path.as_ref();
-
+    fn from_file(path: &Path) -> anyhow::Result<Self> {
         match std::fs::read_to_string(path) {
             Ok(content) => Self::from_str(&content),
             Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ok(Self::default()),
@@ -39,8 +37,7 @@ pub trait TomlFile: Serialize + DeserializeOwned + Default {
     }
 
     // Saves the toml to file, and creates directories along the way if they don't exist
-    fn save_to_file(&self, path: impl AsRef<Path>) -> anyhow::Result<()> {
-        let path = path.as_ref();
+    fn save_to_file(&self, path: &Path) -> anyhow::Result<()> {
         let content = self.to_string()?;
 
         if let Some(parent) = path.parent() {
