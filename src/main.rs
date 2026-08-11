@@ -7,7 +7,7 @@ mod data;
 
 use cli::DotpressCommand;
 
-use crate::context::DotpressContext;
+use crate::{cli::Runnable, context::DotpressContext};
 
 fn main() -> anyhow::Result<()> {
     let command = DotpressCommand::parse();
