@@ -86,23 +86,23 @@ fn symlink(original: &Path, link: &Path) -> anyhow::Result<()> {
     Ok(())
 }
 
-pub fn safe_cast_to_repo(path: &Path, base: &Path, repo: &Path) -> anyhow::Result<()> {
+pub fn cast_to_repo(path: &Path, base: &Path, repo: &Path) -> anyhow::Result<()> {
     let path = absolute(path)?;
     let from = absolute(base)?;
     let to = absolute(repo)?;
 
     let repo_path = get_parallel_path(&path, &from, &to)?;
-    safe_copy(&path, &repo_path)?;
+    copy(&path, &repo_path)?;
     Ok(())
 }
 
-pub fn safe_symlink_to_repo(path: &Path, base: &Path, repo: &Path) -> anyhow::Result<()> {
+pub fn symlink_to_repo(path: &Path, base: &Path, repo: &Path) -> anyhow::Result<()> {
     let path = absolute(path)?;
     let from = absolute(base)?;
     let to = absolute(repo)?;
 
     let repo_path = get_parallel_path(&path, &from, &to)?;
-    safe_rename(&path, &repo_path)?;
+    rename(&path, &repo_path)?;
     symlink(&repo_path, &path)?;
     Ok(())
 }
@@ -190,7 +190,7 @@ mod tests {
     }
 
     #[test]
-    fn test_safe_cast_to_repo() -> anyhow::Result<()> {
+    fn test_cast_to_repo() -> anyhow::Result<()> {
         let dir = tempdir()?;
         let base = dir.path().join("base");
         let repo = dir.path().join("repo");
@@ -201,7 +201,7 @@ mod tests {
         fs::create_dir_all(file_path.parent().unwrap())?;
         fs::write(&file_path, "cast test")?;
 
-        safe_cast_to_repo(&file_path, &base, &repo)?;
+        cast_to_repo(&file_path, &base, &repo)?;
 
         // Original file should still exist
         assert!(file_path.exists());
@@ -213,7 +213,7 @@ mod tests {
     }
 
     #[test]
-    fn test_safe_symlink_to_repo() -> anyhow::Result<()> {
+    fn test_symlink_to_repo() -> anyhow::Result<()> {
         let dir = tempdir()?;
         let base = dir.path().join("base");
         let repo = dir.path().join("repo");
@@ -224,7 +224,7 @@ mod tests {
         fs::create_dir_all(file_path.parent().unwrap())?;
         fs::write(&file_path, "symlink test")?;
 
-        safe_symlink_to_repo(&file_path, &base, &repo)?;
+        symlink_to_repo(&file_path, &base, &repo)?;
 
         let repo_file = repo.join("sub/link_target.txt");
 
