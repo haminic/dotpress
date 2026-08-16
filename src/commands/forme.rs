@@ -18,7 +18,11 @@ pub struct FormeArgs {
 impl Runnable for FormeArgs {
     fn run(&self, ctx: &mut DotpressContext) -> anyhow::Result<()> {
         let Some(name) = &self.forme else {
-            let name = ctx.state.get_working_forme().unwrap_or("None".to_string());
+            let name = ctx
+                .state
+                .get_working_forme()
+                .cloned()
+                .unwrap_or("None".to_string());
             println!("Current working forme: {}", name);
             return Ok(());
         };

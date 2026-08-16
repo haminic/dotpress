@@ -111,8 +111,8 @@ impl TomlFile for StateToml {
 }
 
 impl StateToml {
-    pub fn get_working_forme(&self) -> Option<String> {
-        self.working_forme.clone()
+    pub fn get_working_forme(&self) -> Option<&String> {
+        self.working_forme.as_ref()
     }
 
     pub fn set_working_forme(&mut self, forme: &str) {

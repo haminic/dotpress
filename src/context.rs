@@ -2,7 +2,10 @@ use std::{collections::HashMap, path::PathBuf};
 
 use anyhow::Context;
 
-use crate::data::{ConfigToml, FormeToml, LedgerToml, StateToml, TomlFile};
+use crate::{
+    context::FormeStatus::Pressed,
+    data::{ConfigToml, FormeToml, LedgerToml, StateToml, TomlFile},
+};
 
 const CONFIG_DIR: &'static str = "dotpress";
 const CONFIG_FILE: &'static str = "config.toml";
@@ -12,6 +15,7 @@ const FORME_FILE: &'static str = "forme.toml";
 
 #[derive(Debug)]
 pub struct DotpressContext {
+    pub home_dir: PathBuf,
     pub config_dir: PathBuf,
     pub dotcase_dir: PathBuf,
     pub config: ConfigToml,
@@ -33,6 +37,7 @@ impl DotpressContext {
         let formes = HashMap::<String, FormeToml>::new();
 
         Ok(Self {
+            home_dir,
             config_dir,
             dotcase_dir,
             config,
@@ -74,12 +79,12 @@ impl DotpressContext {
         Ok(())
     }
 
-    pub fn forme_status(&self, name: &str) -> FormeStatus {
-        let forme_dir = self.dotcase_dir.join(name);
+    pub fn forme_status(&self, forme: &str) -> FormeStatus {
+        let forme_dir = self.dotcase_dir.join(forme);
 
         if !forme_dir.is_dir() {
             FormeStatus::NotFound
-        } else if self.ledger.pressed_formes.contains(&name.to_string()) {
+        } else if self.ledger.pressed_formes.contains(&forme.to_string()) {
             FormeStatus::Pressed
         } else {
             FormeStatus::Lifted
@@ -104,6 +109,20 @@ impl DotpressContext {
 
     pub fn get_pressed_formes(&self) -> Vec<&String> {
         self.ledger.pressed_formes.iter().collect()
+    }
+
+    pub fn ensure_and_get_working_forme(&self) -> anyhow::Result<&String> {
+        let Some(forme) = self.state.get_working_forme() else {
+            anyhow::bail!(
+                "No working forme selected. Use `dotpress forme` to select or create a forme."
+            )
+        };
+
+        if self.forme_status(forme) != FormeStatus::Pressed {
+            anyhow::bail!("Invalid working forme. Forme does not exist or isn't pressed.")
+        }
+
+        Ok(forme)
     }
 }
 

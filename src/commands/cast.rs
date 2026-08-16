@@ -1,6 +1,10 @@
 use std::path::PathBuf;
 
-use crate::{cli::Runnable, context::DotpressContext};
+use crate::{
+    cli::Runnable,
+    context::DotpressContext,
+    fs::{cast_to_repo, get_relative_path},
+};
 
 use clap::Args;
 
@@ -8,7 +12,7 @@ use clap::Args;
 pub struct CastArgs {
     /// Files or directories to cast
     #[arg(required = true)]
-    path: Vec<PathBuf>,
+    paths: Vec<PathBuf>,
 
     /// Link individual files in directories instead of the whole directory
     #[arg(short, long)]
