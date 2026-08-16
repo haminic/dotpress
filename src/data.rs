@@ -1,5 +1,5 @@
 use std::{
-    collections::HashMap,
+    collections::{HashMap, HashSet},
     fs,
     path::{Path, PathBuf},
 };
@@ -77,14 +77,14 @@ impl Default for FormeToml {
 // .ledger.toml
 #[derive(Debug, Serialize, Deserialize)]
 pub struct LedgerToml {
-    pub pressed_formes: HashMap<String, FormeLedgerMetadata>,
+    pub pressed_formes: HashSet<String>,
     pub active_links: HashMap<PathBuf, String>,
 }
 
-#[derive(Debug, Serialize, Deserialize)]
-pub struct FormeLedgerMetadata {
-    pub pressed_at: OffsetDateTime,
-}
+// #[derive(Debug, Serialize, Deserialize)]
+// pub struct FormeLedgerMetadata {
+//     pub pressed_at: OffsetDateTime,
+// }
 
 impl TomlFile for LedgerToml {
     const SCHEMA_NAME: &'static str = "ledger";
@@ -93,7 +93,7 @@ impl TomlFile for LedgerToml {
 impl Default for LedgerToml {
     fn default() -> Self {
         Self {
-            pressed_formes: HashMap::new(),
+            pressed_formes: HashSet::new(),
             active_links: HashMap::new(),
         }
     }
@@ -103,7 +103,7 @@ impl Default for LedgerToml {
 #[derive(Debug, Serialize, Deserialize)]
 pub struct StateToml {
     working_forme: Option<String>,
-    last_modified: OffsetDateTime,
+    // last_modified: OffsetDateTime,
 }
 
 impl TomlFile for StateToml {
@@ -117,7 +117,7 @@ impl StateToml {
 
     pub fn set_working_forme(&mut self, forme: &str) {
         self.working_forme = Some(forme.to_string());
-        self.last_modified = OffsetDateTime::now_utc();
+        // self.last_modified = OffsetDateTime::now_utc();
     }
 }
 
@@ -125,7 +125,7 @@ impl Default for StateToml {
     fn default() -> Self {
         Self {
             working_forme: None,
-            last_modified: OffsetDateTime::now_utc(),
+            // last_modified: OffsetDateTime::now_utc(),
         }
     }
 }
