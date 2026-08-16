@@ -13,12 +13,12 @@ pub trait TomlFile: Serialize + DeserializeOwned + Default {
 
     fn from_str(s: &str) -> anyhow::Result<Self> {
         toml::from_str(s)
-            .with_context(|| format!("failed to parse {} TOML string", Self::SCHEMA_NAME))
+            .with_context(|| format!("Failed to parse {} TOML string.", Self::SCHEMA_NAME))
     }
 
     fn to_string(&self) -> anyhow::Result<String> {
         toml::to_string_pretty(self)
-            .with_context(|| format!("failed to serialize {} TOML", Self::SCHEMA_NAME))
+            .with_context(|| format!("Failed to serialize {} TOML.", Self::SCHEMA_NAME))
     }
 
     // Reads the toml from file, and if file doesn't exist, return a default configuration
@@ -28,7 +28,7 @@ pub trait TomlFile: Serialize + DeserializeOwned + Default {
             Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ok(Self::default()),
             Err(err) => Err(err).with_context(|| {
                 format!(
-                    "failed to read {} from {}",
+                    "Failed to read {} from {}.",
                     Self::SCHEMA_NAME,
                     path.display()
                 )
@@ -42,13 +42,13 @@ pub trait TomlFile: Serialize + DeserializeOwned + Default {
 
         if let Some(parent) = path.parent() {
             fs::create_dir_all(parent).with_context(|| {
-                format!("failed to create directories for {}", parent.display())
+                format!("Failed to create directories for {}.", parent.display())
             })?;
         }
 
         std::fs::write(path, content).with_context(|| {
             format!(
-                "failed to write {} file to {}",
+                "Failed to write {} file to {}.",
                 Self::SCHEMA_NAME,
                 path.display()
             )

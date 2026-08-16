@@ -11,7 +11,7 @@ use anyhow::{Context, anyhow, bail};
 fn get_parallel_path(path: &Path, base: &Path, repo: &Path) -> anyhow::Result<PathBuf> {
     let Ok(rel_path) = path.strip_prefix(&base) else {
         bail!(
-            "failed to resolve the path of {} relative to {}",
+            "Failed to resolve the path of {} relative to {}.",
             path.display(),
             base.display()
         )
@@ -23,11 +23,11 @@ fn get_parallel_path(path: &Path, base: &Path, repo: &Path) -> anyhow::Result<Pa
 fn safe_copy(src: &Path, dst: &Path) -> anyhow::Result<()> {
     match dst.try_exists() {
         Ok(true) => Err(anyhow!(
-            "failed to copy to {} because path exists",
+            "Failed to copy to {} because path exists.",
             dst.display()
         )),
         Ok(false) | Err(_) => copy(src, dst)
-            .with_context(|| format!("failed to copy {} to {}", src.display(), dst.display())),
+            .with_context(|| format!("Failed to copy {} to {}.", src.display(), dst.display())),
     }
 }
 
@@ -58,11 +58,16 @@ fn copy(src: &Path, dst: &Path) -> anyhow::Result<()> {
 fn safe_rename(src: &Path, dst: &Path) -> anyhow::Result<()> {
     match dst.try_exists() {
         Ok(true) => Err(anyhow!(
-            "failed to move to {} because path exists",
+            "Failed to move to {} because path exists.",
             dst.display()
         )),
-        Ok(false) | Err(_) => rename(src, dst)
-            .with_context(|| format!("failed to move from {} to {}", src.display(), dst.display())),
+        Ok(false) | Err(_) => rename(src, dst).with_context(|| {
+            format!(
+                "Failed to move from {} to {}.",
+                src.display(),
+                dst.display()
+            )
+        }),
     }
 }
 
@@ -78,7 +83,7 @@ fn rename(src: &Path, dst: &Path) -> anyhow::Result<()> {
 fn symlink(original: &Path, link: &Path) -> anyhow::Result<()> {
     fs_symlink(original, link).with_context(|| {
         format!(
-            "failed to symlink {} -> {}",
+            "Failed to symlink {} -> {}.",
             link.display(),
             original.display()
         )
