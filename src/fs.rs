@@ -8,6 +8,7 @@ use std::path::{Path, PathBuf};
 
 use anyhow::Context;
 
+/// Strips the `base` prefix from `path`. Returns an error if the prefix is absent.
 pub fn get_relative_path(path: &Path, base: &Path) -> anyhow::Result<PathBuf> {
     let Ok(rel_path) = path.strip_prefix(&base) else {
         anyhow::bail!(
@@ -20,6 +21,7 @@ pub fn get_relative_path(path: &Path, base: &Path) -> anyhow::Result<PathBuf> {
     Ok(rel_path.to_path_buf())
 }
 
+/// Copies a file or directory from `base` to the same relative path in `repo`.
 pub fn copy_to_repo(rel_path: &Path, base: &Path, repo: &Path) -> anyhow::Result<()> {
     let base = absolute(base)?;
     let repo = absolute(repo)?;
@@ -30,6 +32,7 @@ pub fn copy_to_repo(rel_path: &Path, base: &Path, repo: &Path) -> anyhow::Result
     Ok(())
 }
 
+/// Moves a file or directory from `base` into `repo` and symlinks the old path to it.
 pub fn cast_to_repo(rel_path: &Path, base: &Path, repo: &Path) -> anyhow::Result<()> {
     let base = absolute(base)?;
     let repo = absolute(repo)?;
@@ -45,6 +48,7 @@ pub fn cast_to_repo(rel_path: &Path, base: &Path, repo: &Path) -> anyhow::Result
     Ok(())
 }
 
+/// Copies `src` to `dst` unless `try_exists` confirms that `dst` exists.
 fn safe_copy(src: &Path, dst: &Path) -> anyhow::Result<()> {
     match dst.try_exists() {
         Ok(true) => Err(anyhow::anyhow!(
@@ -56,6 +60,7 @@ fn safe_copy(src: &Path, dst: &Path) -> anyhow::Result<()> {
     }
 }
 
+/// Copies a file or recursively copies a directory tree, creating directories as needed.
 fn copy(src: &Path, dst: &Path) -> anyhow::Result<()> {
     if src.is_dir() {
         create_dir_all(dst)?;
@@ -80,6 +85,7 @@ fn copy(src: &Path, dst: &Path) -> anyhow::Result<()> {
     Ok(())
 }
 
+/// Moves `src` to `dst` unless `try_exists` confirms that `dst` exists.
 fn safe_rename(src: &Path, dst: &Path) -> anyhow::Result<()> {
     match dst.try_exists() {
         Ok(true) => Err(anyhow::anyhow!(
@@ -96,6 +102,7 @@ fn safe_rename(src: &Path, dst: &Path) -> anyhow::Result<()> {
     }
 }
 
+/// Creates the destination's parent directories and renames `src` to `dst`.
 fn rename(src: &Path, dst: &Path) -> anyhow::Result<()> {
     if let Some(parent) = dst.parent() {
         create_dir_all(parent)?;
@@ -105,6 +112,7 @@ fn rename(src: &Path, dst: &Path) -> anyhow::Result<()> {
     Ok(())
 }
 
+/// Creates a Unix symlink at `link` pointing to `original`.
 fn symlink(original: &Path, link: &Path) -> anyhow::Result<()> {
     fs_symlink(original, link).with_context(|| {
         format!(
@@ -122,6 +130,7 @@ mod tests {
     use std::fs;
     use tempfile::tempdir;
 
+    // Checks that paths with the base prefix become relative and other paths are rejected.
     #[test]
     fn test_get_relative_path() {
         let base = Path::new("/home/user/base");
@@ -134,6 +143,7 @@ mod tests {
         assert!(get_relative_path(invalid_path, base).is_err());
     }
 
+    // Checks that the copy preserves the source and writes its contents to the matching repo path.
     #[test]
     fn test_copy_to_repo() -> anyhow::Result<()> {
         let dir = tempdir()?;
@@ -158,6 +168,7 @@ mod tests {
         Ok(())
     }
 
+    // Checks that casting preserves the file contents in the repo and leaves a symlink behind.
     #[test]
     fn test_cast_to_repo() -> anyhow::Result<()> {
         let dir = tempdir()?;
