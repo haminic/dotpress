@@ -111,18 +111,18 @@ impl DotpressContext {
         self.ledger.pressed_formes.iter().collect()
     }
 
-    pub fn ensure_and_get_working_forme(&self) -> anyhow::Result<&String> {
-        let Some(forme) = self.state.get_working_forme() else {
+    pub fn ensure_and_get_working_forme(&mut self) -> anyhow::Result<&mut FormeToml> {
+        let Some(forme) = self.state.working_forme.clone() else {
             anyhow::bail!(
                 "No working forme selected. Use `dotpress forme` to select or create a forme."
             )
         };
 
-        if self.forme_status(forme) != FormeStatus::Pressed {
+        if self.forme_status(&forme) != FormeStatus::Pressed {
             anyhow::bail!("Invalid working forme. Forme does not exist or isn't pressed.")
         }
 
-        Ok(forme)
+        self.get_or_load_forme(&forme)
     }
 }
 

@@ -61,7 +61,7 @@ pub trait TomlFile: Serialize + DeserializeOwned + Default {
 // forme.toml
 #[derive(Debug, Serialize, Deserialize)]
 pub struct FormeToml {
-    links: Vec<PathBuf>,
+    pub links: Vec<PathBuf>,
 }
 
 impl TomlFile for FormeToml {
@@ -102,23 +102,12 @@ impl Default for LedgerToml {
 // .state.toml
 #[derive(Debug, Serialize, Deserialize)]
 pub struct StateToml {
-    working_forme: Option<String>,
+    pub working_forme: Option<String>,
     // last_modified: OffsetDateTime,
 }
 
 impl TomlFile for StateToml {
     const SCHEMA_NAME: &'static str = "state";
-}
-
-impl StateToml {
-    pub fn get_working_forme(&self) -> Option<&String> {
-        self.working_forme.as_ref()
-    }
-
-    pub fn set_working_forme(&mut self, forme: &str) {
-        self.working_forme = Some(forme.to_string());
-        // self.last_modified = OffsetDateTime::now_utc();
-    }
 }
 
 impl Default for StateToml {

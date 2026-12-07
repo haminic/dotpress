@@ -20,8 +20,8 @@ impl Runnable for FormeArgs {
         let Some(name) = &self.forme else {
             let name = ctx
                 .state
-                .get_working_forme()
-                .cloned()
+                .working_forme
+                .clone()
                 .unwrap_or("None".to_string());
             println!("Current working forme: {}", name);
             return Ok(());
@@ -31,7 +31,7 @@ impl Runnable for FormeArgs {
             // new forme requested
             (FormeStatus::NotFound, true) => {
                 ctx.create_forme(&name);
-                ctx.state.set_working_forme(&name);
+                ctx.state.working_forme = Some(name.clone());
                 ctx.ledger.pressed_formes.insert(name.to_string());
                 println!("Created and pressed a new forme '{name}'.");
             }
@@ -50,7 +50,7 @@ impl Runnable for FormeArgs {
 
             // switch to active pressed forme
             (FormeStatus::Pressed, _) => {
-                ctx.state.set_working_forme(&name);
+                ctx.state.working_forme = Some(name.clone());
                 println!("Switched working forme to '{name}'.");
             }
         }
