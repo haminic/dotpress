@@ -72,7 +72,7 @@ fn copy(src: &Path, dst: &Path) -> anyhow::Result<()> {
 
             if file_type.is_dir() {
                 copy(&src_path, &dst_path)?;
-            } else {
+            } else if file_type.is_file() {
                 fs_copy(&src_path, &dst_path)?;
             }
         }
