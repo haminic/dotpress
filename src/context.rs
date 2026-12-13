@@ -21,7 +21,7 @@ pub struct DotpressContext {
     pub config: ConfigToml,
     pub state: StateToml,
     pub ledger: LedgerToml,
-    pub formes: HashMap<String, FormeToml>,
+    pub forme_cache: HashMap<String, FormeToml>,
 }
 
 impl DotpressContext {
@@ -34,7 +34,7 @@ impl DotpressContext {
         let dotcase_dir = home_dir.join(&config.dotcase_path);
         let state = StateToml::from_file(&dotcase_dir.join(STATE_FILE))?;
         let ledger = LedgerToml::from_file(&dotcase_dir.join(LEDGER_FILE))?;
-        let formes = HashMap::<String, FormeToml>::new();
+        let forme_cache = HashMap::<String, FormeToml>::new();
 
         Ok(Self {
             home_dir,
@@ -43,27 +43,31 @@ impl DotpressContext {
             config,
             state,
             ledger,
-            formes,
+            forme_cache,
         })
     }
 
-    pub fn get_or_load_forme(&mut self, name: &str) -> anyhow::Result<&mut FormeToml> {
-        if !self.formes.contains_key(name) {
+    pub fn ensure_forme_loaded(&mut self, name: &str) -> anyhow::Result<()> {
+        if !self.forme_cache.contains_key(name) {
             if self.forme_status(name) == FormeStatus::NotFound {
                 anyhow::bail!("Forme {} not found.", name);
             };
 
             let path = self.dotcase_dir.join(name).join(FORME_FILE);
             let forme_toml = FormeToml::from_file(&path)?;
-
-            return Ok(self.formes.entry(name.to_string()).or_insert(forme_toml));
+            self.forme_cache.insert(name.to_string(), forme_toml);
         }
 
-        Ok(self.formes.get_mut(name).expect("entry must exist"))
+        Ok(())
     }
 
-    pub fn create_forme(&mut self, name: &str) -> &mut FormeToml {
-        self.formes.entry(name.to_string()).or_default()
+    pub fn create_forme(&mut self, name: &str) -> anyhow::Result<()> {
+        if self.get_all_formes()?.contains(&name.to_string()) {
+            anyhow::bail!("Forme directory already exists");
+        }
+        self.forme_cache
+            .insert(name.to_string(), FormeToml::default());
+        Ok(())
     }
 
     pub fn save_to_disk(&self) -> anyhow::Result<()> {
@@ -73,7 +77,7 @@ impl DotpressContext {
             .save_to_file(&self.dotcase_dir.join(STATE_FILE))?;
         self.ledger
             .save_to_file(&self.dotcase_dir.join(LEDGER_FILE))?;
-        for (forme_name, forme_toml) in &self.formes {
+        for (forme_name, forme_toml) in &self.forme_cache {
             forme_toml.save_to_file(&self.dotcase_dir.join(forme_name).join(FORME_FILE))?;
         }
         Ok(())
@@ -96,13 +100,13 @@ impl DotpressContext {
             format!("Failed to read directory {}.", &self.dotcase_dir.display())
         })?;
 
-        let mut formes = Vec::new();
-        for entry in entries {
-            let entry = entry?;
-            if entry.file_type()?.is_dir() {
-                formes.push(entry.file_name().to_string_lossy().into_owned());
-            }
-        }
+        let formes = entries
+            .filter_map(|entry| {
+                let entry = entry.ok()?;
+                let is_dir = entry.file_type().ok()?.is_dir();
+                is_dir.then(|| entry.file_name().to_string_lossy().into_owned())
+            })
+            .collect();
 
         Ok(formes)
     }
@@ -111,18 +115,20 @@ impl DotpressContext {
         self.ledger.pressed_formes.iter().collect()
     }
 
-    pub fn ensure_and_get_working_forme(&mut self) -> anyhow::Result<&mut FormeToml> {
+    pub fn get_and_load_working_forme(&mut self) -> anyhow::Result<String> {
         let Some(forme) = self.state.working_forme.clone() else {
             anyhow::bail!(
                 "No working forme selected. Use `dotpress forme` to select or create a forme."
             )
         };
 
-        if self.forme_status(&forme) != FormeStatus::Pressed {
-            anyhow::bail!("Invalid working forme. Forme does not exist or isn't pressed.")
-        }
+        anyhow::ensure!(
+            self.forme_status(&forme) == FormeStatus::Pressed,
+            "Invalid working forme. Forme does not exist or isn't pressed."
+        );
 
-        self.get_or_load_forme(&forme)
+        self.ensure_forme_loaded(&forme);
+        Ok(forme)
     }
 }
 
